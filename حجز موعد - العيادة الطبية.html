@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حجز موعد في العيادة الطبية</title>
+<style>
+:root{--bg:#f3f8f8;--card:#fff;--text:#12303a;--muted:#5b7580;--pri:#0f8b8d;--pri-t:#fff;--bd:#d6e4e6;--ok:#e3f5ec;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1b1f;--card:#16282d;--text:#e6f2f3;--muted:#9bb4ba;--pri:#32b5b7;--pri-t:#06201f;--bd:#274047;--ok:#143328;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1b1f;--card:#16282d;--text:#e6f2f3;--muted:#9bb4ba;--pri:#32b5b7;--pri-t:#06201f;--bd:#274047;--ok:#143328;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;line-height:1.7}
+header{background:var(--pri);color:var(--pri-t);padding:28px 16px 36px;text-align:center}
+header h1{margin:0 0 6px;font-size:1.6rem}
+header p{margin:0;opacity:.9}
+main{max-width:640px;margin:-22px auto 32px;padding:0 14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;margin-bottom:14px}
+.card h2{margin:0 0 12px;font-size:1.15rem}
+label{display:block;font-weight:600;margin:12px 0 4px;font-size:.95rem}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--pri);border-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:block;width:100%;text-align:center;padding:13px;border:0;border-radius:12px;background:var(--pri);color:var(--pri-t);font:inherit;font-weight:700;cursor:pointer;text-decoration:none;margin-top:16px}
+.btn.alt{background:transparent;color:var(--pri);border:1.5px solid var(--pri);margin-top:10px}
+.info{display:grid;gap:10px}
+.info a{color:var(--pri);font-weight:700;text-decoration:none}
+.hours{width:100%;border-collapse:collapse;font-size:.95rem}
+.hours td{padding:6px 0;border-bottom:1px dashed var(--bd)}
+.hours td:last-child{text-align:left;color:var(--muted)}
+.err{color:#c0392b;font-size:.85rem;min-height:1.2em}
+#done{display:none;background:var(--ok)}
+#done h2{color:var(--pri)}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 14px 24px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🩺 العيادة الطبية</h1>
+  <p>احجز موعدك بسهولة وبدون انتظار</p>
+</header>
+<main>
+  <section class="card" id="formCard">
+    <h2>📅 احجز موعدًا</h2>
+    <label for="name">الاسم الكامل</label>
+    <input id="name" autocomplete="name" placeholder="مثال: محمد أحمد">
+    <label for="phone">رقم الهاتف</label>
+    <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0X XX XX XX XX" dir="ltr" style="text-align:right">
+    <label for="service">نوع الزيارة</label>
+    <select id="service">
+      <option>كشف عام</option>
+      <option>استشارة طبية</option>
+      <option>متابعة</option>
+      <option>فحوصات وتحاليل</option>
+      <option>أخرى</option>
+    </select>
+    <div class="row">
+      <div><label for="date">التاريخ</label><input id="date" type="date"></div>
+      <div><label for="time">الوقت</label>
+        <select id="time">
+          <option>08:00</option><option>08:30</option><option>09:00</option><option>09:30</option>
+          <option>10:00</option><option>10:30</option><option>11:00</option><option>11:30</option>
+          <option>14:00</option><option>14:30</option><option>15:00</option><option>15:30</option>
+          <option>16:00</option><option>16:30</option>
+        </select></div>
+    </div>
+    <label for="notes">ملاحظات (اختياري)</label>
+    <textarea id="notes" rows="3" placeholder="اذكر سبب الزيارة أو أي معلومة مفيدة"></textarea>
+    <div class="err" id="err"></div>
+    <button class="btn" id="submit" type="button">تأكيد الحجز</button>
+  </section>
+
+  <section class="card" id="done">
+    <h2>✅ تم تجهيز طلب الحجز</h2>
+    <p id="summary"></p>
+    <p>لتأكيد الموعد، أرسل الطلب إلى العيادة عبر واتساب أو اتصل بنا مباشرة.</p>
+    <a class="btn" id="wa" target="_blank" rel="noopener">إرسال عبر واتساب</a>
+    <a class="btn alt" href="tel:0665864691">📞 اتصل بالعيادة</a>
+    <button class="btn alt" id="again" type="button">حجز موعد آخر</button>
+  </section>
+
+  <section class="card info">
+    <h2>📍 معلومات العيادة</h2>
+    <div>الهاتف: <a href="tel:0665864691" dir="ltr">0665 86 46 91</a></div>
+    <div>الموقع: <a href="https://maps.app.goo.gl/izkyNxpe41vi6UgB8" target="_blank" rel="noopener">افتح الموقع على الخريطة</a></div>
+    <table class="hours">
+      <tr><td>السبت – الأربعاء</td><td>08:00 – 12:00 / 14:00 – 17:00</td></tr>
+      <tr><td>الخميس</td><td>08:00 – 12:00</td></tr>
+      <tr><td>الجمعة</td><td>مغلق</td></tr>
+    </table>
+    <a class="btn alt" href="https://maps.app.goo.gl/izkyNxpe41vi6UgB8" target="_blank" rel="noopener">🧭 احصل على الاتجاهات</a>
+  </section>
+</main>
+<footer>الموعد يُعتبر مؤكدًا بعد تواصل العيادة معك.</footer>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var d=$('date'), t=new Date();
+  var iso=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+  d.min=iso; d.value=iso;
+  $('submit').onclick=function(){
+    var name=$('name').value.trim(), phone=$('phone').value.trim();
+    var err=$('err'); err.textContent='';
+    if(name.length<3){err.textContent='يرجى إدخال الاسم الكامل.';return;}
+    if(phone.replace(/\D/g,'').length<9){err.textContent='يرجى إدخال رقم هاتف صحيح.';return;}
+    if(!d.value){err.textContent='يرجى اختيار التاريخ.';return;}
+    if(d.value<iso){err.textContent='لا يمكن اختيار تاريخ سابق.';return;}
+    if(new Date(d.value+'T12:00:00').getDay()===5){err.textContent='العيادة مغلقة يوم الجمعة، اختر يومًا آخر.';return;}
+    var msg='طلب حجز موعد\nالاسم: '+name+'\nالهاتف: '+phone+'\nنوع الزيارة: '+$('service').value+'\nالتاريخ: '+d.value+'\nالوقت: '+$('time').value+($('notes').value.trim()?'\nملاحظات: '+$('notes').value.trim():'');
+    $('summary').textContent=name+' — '+d.value+' الساعة '+$('time').value+' ('+$('service').value+')';
+    $('wa').href='https://wa.me/213665864691?text='+encodeURIComponent(msg);
+    $('formCard').style.display='none'; $('done').style.display='block';
+    window.scrollTo({top:0,behavior:'smooth'});
+  };
+  $('again').onclick=function(){
+    $('done').style.display='none'; $('formCard').style.display='block';
+  };
+})();
+</script>
+</body>
+</html>
